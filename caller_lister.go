@@ -163,7 +163,12 @@ func (b *callerLister) save(recs []model.Model, done func(error)) {
 		done(fmt.Err(opSaveListerPrefix, "row type", rowName(raw), "has no Item(): mark its fields with Item: model.ItemLabel and run ormc"))
 		return
 	}
-	b.caller.Call(b.opCreate, &crud.CreateArgs{Records: recs}, saved, func(err error) {
+	var into model.Decodable = saved
+	if len(recs) == 1 {
+		// The sender learns what the server stored (its id): a form keeps editing the record it just created.
+		into = bothDecoders{saved, recs[0]}
+	}
+	b.caller.Call(b.opCreate, &crud.CreateArgs{Records: recs}, into, func(err error) {
 		if err == nil {
 			b.records.Put(saved)
 		}
@@ -316,3 +321,14 @@ func (b *callerCRUD) Update(ids []string, rec model.Model, fields []string, done
 func (b *callerCRUD) Delete(ids []string, done func(error)) {
 	b.delete(ids, done)
 }
+
+// bothDecoders decodes one answer into two records: the list's own copy and the record the caller sent. A FieldReader
+// reads by field name, so reading it twice gives both the same values.
+type bothDecoders struct{ list, sent model.Decodable }
+
+func (d bothDecoders) DecodeFields(r model.FieldReader) {
+	d.list.DecodeFields(r)
+	d.sent.DecodeFields(r)
+}
+
+func (d bothDecoders) IsNil() bool { return d.list.IsNil() }

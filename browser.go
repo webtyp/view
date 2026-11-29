@@ -40,12 +40,13 @@ type ModuleBrowser struct {
 	Screens func(d BrowserDeps) []Screen
 }
 
-// EntryScreen is what a sign-in mode gives the browser: its entry screen, and open=false when the mode is not open at
-// the door the visit came through (it asks its own route, ARCHITECTURE D78). The chassis draws the screen with the
-// app's name and logo.
-type EntryScreen interface {
-	EntryScreen(d BrowserDeps) (e Entry, open bool, err error)
-}
+// EntryScreen builds the entry screen of one sign-in mode, and open=false when the mode is not open at the door the
+// visit came through (it asks its own route, ARCHITECTURE D78). The chassis draws it with the app's name and logo. Each
+// screen lives in a package of its own that only the browser imports (auth/passkey/entry, auth/trusted_ip/entry), so
+// the server and the edge never reach dom; the app lists the ones it uses in its browser side:
+//
+//	browser.Browser{…, SignIn: []view.EntryScreen{trustedipentry.Screen}}
+type EntryScreen func(d BrowserDeps) (e Entry, open bool, err error)
 
 // Entry is one entry screen as the mode fills it: the line under the title, the form, and the message line.
 //

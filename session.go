@@ -1,6 +1,7 @@
 package view
 
 import (
+	"webtyp.com/events"
 	"webtyp.com/router"
 	"webtyp.com/time"
 )
@@ -9,8 +10,9 @@ import (
 //
 //	layout.Show(view.Session{Name: "Mjosefa", Caller: caller, Zone: zone, Screens: screens, User: who, SignOut: signOut, Log: log})
 type Session struct {
-	Name    string        // the app's name (appkit.App.Name): titles the entry screens and the chassis; the logo is the one derived from docs/logo/logo.png
-	Caller  router.Caller // the connection to the server, for the screens
+	Name    string            // the app's name (appkit.App.Name): titles the entry screens and the chassis; the logo is the one derived from docs/logo/logo.png
+	Caller  router.Caller     // the connection to the server, for the screens
+	Notices events.Subscriber // server notices stream for signed-in users (sse.UserNotices); nil when not signed in
 	Zone    time.Zone
 	Screens []Screen // the menu, in the order of the app's modules (the first one opens first)
 

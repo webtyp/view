@@ -74,6 +74,9 @@ type Presenter interface {
 //
 // Implemented by a Lister to declare the capability, and re-exposed by the
 // Presenter view.New returns when the backend has it.
+//
+// On success a single record sent to Save carries what the server stored (its id included): a form that created it
+// keeps editing that record.
 type Saver interface {
 	Save(recs []model.Model, done func(error))
 }

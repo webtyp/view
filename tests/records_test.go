@@ -162,12 +162,43 @@ type singleAnswerCaller struct {
 
 func (c *singleAnswerCaller) Call(op router.Operation, req model.Encodable, res model.Decodable, done func(error)) {
 	if res != nil {
-		if rec, ok := res.(*conformance.MockRecord); ok {
-			rec.ID = c.answer.(*conformance.MockRecord).ID
-			rec.Name = c.answer.(*conformance.MockRecord).Name
-		}
+		a := c.answer.(*conformance.MockRecord)
+		res.DecodeFields(stringFields{{"id", a.ID}, {"name", a.Name}}) // the codec's path: decode by field name
 	}
 	done(nil)
+}
+
+// stringFields is a FieldReader over a few text fields, as a transport's codec hands the answer to a record.
+type stringFields []struct{ name, val string }
+
+func (f stringFields) String(name string) (string, bool) {
+	for _, kv := range f {
+		if kv.name == name {
+			return kv.val, true
+		}
+	}
+	return "", false
+}
+func (stringFields) Int(string) (int64, bool)               { return 0, false }
+func (stringFields) Float(string) (float64, bool)           { return 0, false }
+func (stringFields) Bool(string) (bool, bool)               { return false, false }
+func (stringFields) Bytes(string) ([]byte, bool)            { return nil, false }
+func (stringFields) Object(string, model.Decodable) bool    { return false }
+func (stringFields) Array(string) (model.ArrayReader, bool) { return nil, false }
+func (stringFields) Raw(string) (string, bool)              { return "", false }
+
+func TestCallerLister_SaveFillsTheSentRecord(t *testing.T) {
+	// A form keeps editing the record it just created only if it learns the id the server gave it: Save fills the
+	// record it was sent with what the server stored.
+	caller := view.NewRecords().Caller(&singleAnswerCaller{answer: &conformance.MockRecord{ID: "x", Name: "Server name"}})
+	l := view.NewCallerLister(caller, view.Ops{Module: "MockRecord"}, func() model.TableSlice { return &conformance.MockList{} })
+
+	sent := &conformance.MockRecord{Name: "Client name"}
+	l.(view.Saver).Save([]model.Model{sent}, func(error) {})
+
+	if sent.ID != "x" || sent.Name != "Server name" {
+		t.Fatalf("the sent record must carry what the server stored, got %+v", sent)
+	}
 }
 func (c *singleAnswerCaller) Dispatch(op router.Operation, args model.Encodable) {}
 
