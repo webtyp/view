@@ -10,14 +10,14 @@ import (
 func TestCardFocus_ShowsTheCardTheModuleAsksFor(t *testing.T) {
 	var shown string
 	f := view.NewCardFocus()
-	f.ConnectCards(func() { shown = "main" }, func() { shown = "aside" })
-	f.ShowMain()
-	if shown != "main" {
-		t.Fatalf("ShowMain showed %q", shown)
+	f.ConnectCards(func() { shown = "primary" }, func() { shown = "secondary" })
+	f.ShowPrimary()
+	if shown != "primary" {
+		t.Fatalf("ShowPrimary showed %q", shown)
 	}
-	f.ShowAside()
-	if shown != "aside" {
-		t.Fatalf("ShowAside showed %q", shown)
+	f.ShowSecondary()
+	if shown != "secondary" {
+		t.Fatalf("ShowSecondary showed %q", shown)
 	}
 }
 
@@ -25,9 +25,9 @@ func TestCardFocus_ShowsTheCardTheModuleAsksFor(t *testing.T) {
 func TestCardFocus_KeepsARequestMadeBeforeTheScreenIsDrawn(t *testing.T) {
 	var shown string
 	f := view.NewCardFocus()
-	f.ShowMain()
-	f.ConnectCards(func() { shown = "main" }, func() { shown = "aside" })
-	if shown != "main" {
+	f.ShowPrimary()
+	f.ConnectCards(func() { shown = "primary" }, func() { shown = "secondary" })
+	if shown != "primary" {
 		t.Fatalf("the request made before drawing was lost, shown %q", shown)
 	}
 }

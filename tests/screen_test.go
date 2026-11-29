@@ -35,18 +35,18 @@ func TestScreen_ValidGroupAndLeaves(t *testing.T) {
 
 func TestScreen_ValidCardLeaf(t *testing.T) {
 	leaf := view.Screen{
-		ID:         "booking",
-		Label:      "Booking",
-		Icon:       "booking",
-		Permission: "reservation",
-		Help:       "Book an appointment.",
-		Main:       comp(),
+		ID:          "booking",
+		Label:       "Booking",
+		Icon:        "booking",
+		Permission:  "reservation",
+		Help:        "Book an appointment.",
+		PrimaryCard: comp(),
 	}
 	if err := leaf.Validate(); err != nil {
 		t.Fatalf("valid one-card leaf rejected: %v", err)
 	}
 	twoCards := leaf
-	twoCards.Aside = view.Aside{Controls: comp(), List: comp(), Footer: comp()}
+	twoCards.SecondaryCard = view.SecondaryCard{Controls: comp(), List: comp(), Footer: comp()}
 	twoCards.Focus = view.NewCardFocus()
 	if err := twoCards.Validate(); err != nil {
 		t.Fatalf("valid two-card leaf rejected: %v", err)
@@ -74,14 +74,14 @@ func TestScreen_InvalidShapesNameTheScreen(t *testing.T) {
 	badChild := view.Screen{ID: "g", Label: "G", Icon: "g", Help: "h", Children: []view.Screen{noPermission}}
 
 	compBoth := leaf("x")
-	compBoth.Main = comp()
-	compNoHelp := view.Screen{ID: "x", Label: "X", Icon: "x", Permission: "p", Main: comp()}
-	compNoPermission := view.Screen{ID: "x", Label: "X", Icon: "x", Main: comp(), Help: "h"}
-	groupWithComponent := view.Screen{ID: "g", Label: "G", Icon: "g", Help: "h", Main: comp(), Children: []view.Screen{leaf("x")}}
-	asideNoMain := leaf("x")
-	asideNoMain.Aside = view.Aside{List: comp()}
-	asideNoList := view.Screen{ID: "x", Label: "X", Icon: "x", Permission: "p", Help: "h", Main: comp(), Aside: view.Aside{Controls: comp()}}
-	focusNoAside := view.Screen{ID: "x", Label: "X", Icon: "x", Permission: "p", Help: "h", Main: comp(), Focus: view.NewCardFocus()}
+	compBoth.PrimaryCard = comp()
+	compNoHelp := view.Screen{ID: "x", Label: "X", Icon: "x", Permission: "p", PrimaryCard: comp()}
+	compNoPermission := view.Screen{ID: "x", Label: "X", Icon: "x", PrimaryCard: comp(), Help: "h"}
+	groupWithComponent := view.Screen{ID: "g", Label: "G", Icon: "g", Help: "h", PrimaryCard: comp(), Children: []view.Screen{leaf("x")}}
+	secondaryNoPrimary := leaf("x")
+	secondaryNoPrimary.SecondaryCard = view.SecondaryCard{List: comp()}
+	secondaryNoList := view.Screen{ID: "x", Label: "X", Icon: "x", Permission: "p", Help: "h", PrimaryCard: comp(), SecondaryCard: view.SecondaryCard{Controls: comp()}}
+	focusNoSecondary := view.Screen{ID: "x", Label: "X", Icon: "x", Permission: "p", Help: "h", PrimaryCard: comp(), Focus: view.NewCardFocus()}
 
 	cases := []struct {
 		name   string
@@ -91,13 +91,13 @@ func TestScreen_InvalidShapesNameTheScreen(t *testing.T) {
 		{"no id", view.Screen{}, "no ID"},
 		{"no label", view.Screen{ID: "x"}, "no Label: x"},
 		{"no icon", view.Screen{ID: "x", Label: "X"}, "no Icon: x"},
-		{"leaf without presenter", view.Screen{ID: "x", Label: "X", Icon: "x"}, "needs a Presenter or a Main card: x"},
-		{"both", compBoth, "both a Presenter and a Main card: x"},
-		{"main without help", compNoHelp, "with a Main card needs Help: x"},
-		{"main without permission", compNoPermission, "needs a Permission: x"},
-		{"aside without main", asideNoMain, "needs a Main card: x"},
-		{"aside without list", asideNoList, "needs its List: x"},
-		{"focus without aside", focusNoAside, "needs an Aside: x"},
+		{"leaf without presenter", view.Screen{ID: "x", Label: "X", Icon: "x"}, "needs a Presenter or a PrimaryCard: x"},
+		{"both", compBoth, "both a Presenter and a PrimaryCard: x"},
+		{"primary without help", compNoHelp, "with a PrimaryCard needs Help: x"},
+		{"primary without permission", compNoPermission, "needs a Permission: x"},
+		{"secondary without primary", secondaryNoPrimary, "needs a PrimaryCard: x"},
+		{"secondary without list", secondaryNoList, "needs its List: x"},
+		{"focus without secondary", focusNoSecondary, "needs a SecondaryCard: x"},
 		{"leaf without permission", noPermission, "needs a Permission: x"},
 		{"leaf with Help", leafWithHelp, "not Help: x"},
 		{"group with presenter", groupWithPresenter, "cannot have a Presenter, cards or Permission: g"},
