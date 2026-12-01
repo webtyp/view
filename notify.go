@@ -2,6 +2,7 @@ package view
 
 import (
 	"webtyp.com/fmt"
+	"webtyp.com/lang"
 	"webtyp.com/msgtype"
 )
 
@@ -58,4 +59,37 @@ type Notifier interface {
 //	func (r *RootView) UseNotifier(n view.Notifier) { r.notifier = n }
 type UsesNotifier interface {
 	UseNotifier(n Notifier)
+}
+
+// ErrorMessage turns an operation error (including transport errors that expose
+// a clean Message() without status prefixes) into a translated user-facing string.
+func ErrorMessage(err error) string {
+	if err == nil {
+		return ""
+	}
+	var raw string
+	if m, ok := err.(interface{ Message() string }); ok {
+		raw = m.Message()
+	}
+	if raw == "" {
+		raw = err.Error()
+	}
+	return lang.Translate(raw).String()
+}
+
+// NotifySave reports the outcome of a persistence operation through n:
+// when err != nil it shows the translated ErrorMessage(err) and returns false;
+// when err == nil it shows translated "Saved" and returns true.
+// Using NotifySave guarantees no mutation can finish silently.
+func NotifySave(n Notifier, err error) bool {
+	if err != nil {
+		if n != nil {
+			n.Notify(msgtype.Error, ErrorMessage(err), Auto())
+		}
+		return false
+	}
+	if n != nil {
+		n.Notify(msgtype.Success, lang.Translate("Saved").String(), Auto())
+	}
+	return true
 }
