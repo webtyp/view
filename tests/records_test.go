@@ -297,3 +297,28 @@ func TestRecords_ConcurrentAccess(t *testing.T) {
 		}
 	}
 }
+
+func TestCallerLister_UpdateRefreshesTheSharedRecord(t *testing.T) {
+	// What is saved shows at once wherever it is displayed: after an Update the shared copy carries the new values,
+	// so opening the row again does not load the old ones while a reload is still on its way (H-ENCOUNTER-03).
+	records := view.NewRecords()
+	records.Put(&conformance.MockRecord{ID: "a", Name: "Old"})
+	caller := records.Caller(&singleAnswerCaller{answer: &conformance.MockRecord{}})
+	l := view.NewCallerLister(caller, view.Ops{Module: "MockRecord"}, func() model.TableSlice { return &conformance.MockList{} })
+
+	changed := 0
+	records.OnChange("MockRecord", func() { changed++ })
+	var err error
+	l.(view.Updater).Update([]string{"a"}, &conformance.MockRecord{Name: "New"}, []string{"name"}, func(e error) { err = e })
+	if err != nil {
+		t.Fatalf("Update failed: %v", err)
+	}
+
+	got, ok := records.Get("MockRecord", "a")
+	if !ok || got.(*conformance.MockRecord).Name != "New" || got.(*conformance.MockRecord).ID != "a" {
+		t.Fatalf("the shared record must carry the updated field and keep its id, got %+v", got)
+	}
+	if changed != 1 {
+		t.Errorf("the screens showing it must be told once, got %d notifications", changed)
+	}
+}
