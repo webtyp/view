@@ -196,51 +196,22 @@ func (b *callerLister) update(ids []string, rec model.Model, fields []string, do
 // what was saved shows at once wherever it is displayed: opening the row again must not load the old values while
 // a reload is still on its way.
 func (b *callerLister) applyUpdate(ids []string, rec model.Model, fields []string) {
-	schema, from := rec.Schema(), rec.Pointers()
+	schema := rec.Schema()
+	vals := model.ReadValues(schema, rec.Pointers())
+	for i := range schema {
+		if !containsID(fields, schema[i].Name) {
+			vals[i] = nil // only the updated fields are written
+		}
+	}
 	var changed []Record
 	for _, id := range ids {
-		cached, ok := b.records.Get(b.modelName, id)
-		if !ok {
-			continue
+		if cached, ok := b.records.Get(b.modelName, id); ok {
+			model.WriteValues(schema, cached.Pointers(), vals)
+			changed = append(changed, cached)
 		}
-		to := cached.Pointers()
-		for _, name := range fields {
-			for i := range schema {
-				if schema[i].Name == name && i < len(from) && i < len(to) {
-					copyValue(to[i], from[i])
-				}
-			}
-		}
-		changed = append(changed, cached)
 	}
 	if len(changed) > 0 {
 		b.records.Put(changed...)
-	}
-}
-
-// copyValue copies the value behind one field pointer into another of the same kind.
-func copyValue(to, from any) {
-	switch t := to.(type) {
-	case *string:
-		if f, ok := from.(*string); ok {
-			*t = *f
-		}
-	case *int64:
-		if f, ok := from.(*int64); ok {
-			*t = *f
-		}
-	case *float64:
-		if f, ok := from.(*float64); ok {
-			*t = *f
-		}
-	case *bool:
-		if f, ok := from.(*bool); ok {
-			*t = *f
-		}
-	case *[]byte:
-		if f, ok := from.(*[]byte); ok {
-			*t = append([]byte(nil), (*f)...)
-		}
 	}
 }
 
