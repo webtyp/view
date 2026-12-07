@@ -4,9 +4,9 @@ go 1.26.8
 
 require (
 	webtyp.com/country v0.0.2
-	webtyp.com/crud v0.0.31
+	webtyp.com/crud v0.0.34
 	webtyp.com/ddl v0.0.62
-	webtyp.com/dom v0.13.37
+	webtyp.com/dom v0.13.38
 	webtyp.com/events v0.1.17
 	webtyp.com/fmt v1.0.4
 	webtyp.com/input v0.2.9
@@ -14,7 +14,7 @@ require (
 	webtyp.com/lang v0.1.25
 	webtyp.com/model v0.2.31
 	webtyp.com/msgtype v0.1.2
-	webtyp.com/router v0.5.17
+	webtyp.com/router v0.5.20
 	webtyp.com/time v0.6.8
 )
 

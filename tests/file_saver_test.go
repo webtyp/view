@@ -3,6 +3,7 @@ package tests
 import (
 	"testing"
 
+	"webtyp.com/crud"
 	"webtyp.com/model"
 	"webtyp.com/router"
 	"webtyp.com/view"
@@ -68,5 +69,48 @@ func TestFileSaver_TransportWithoutFileUploadIsSeen(t *testing.T) {
 	}
 	if len(caller.calls) != 0 {
 		t.Errorf("nothing must be sent, got %v", caller.calls)
+	}
+}
+
+// fetchCaller is a transport that downloads files: it keeps the operation and id asked for and answers a PDF.
+type fetchCaller struct {
+	recordCaller
+	op router.Operation
+	id string
+}
+
+func (c *fetchCaller) FetchFile(op router.Operation, id string, done func(file []byte, mime string, err error)) {
+	c.op, c.id = op, id
+	done([]byte("%PDF-1.7"), "application/pdf", nil)
+}
+
+// A presenter reads the file of one of its records through the entity's file operation, and a transport that cannot
+// download answers ErrNoFileDownload.
+func TestFileReader_ReadsTheFileOfARecord(t *testing.T) {
+	caller := &fetchCaller{}
+	lister := view.NewCallerLister(view.NewRecords().Caller(caller), view.Ops{Module: "m"}, newMockList)
+	p := view.New(lister, &conformance.MockRecord{}, view.WithTitle("t"))
+
+	var file []byte
+	var mime string
+	p.(view.FileReader).ReadFile("r7", func(f []byte, m string, err error) {
+		if err != nil {
+			t.Fatalf("ReadFile: %v", err)
+		}
+		file, mime = f, m
+	})
+	want := router.Operation{Module: "m", Entity: (&conformance.MockRecord{}).ModelName() + crud.FileOperationSuffix, Action: model.Read}
+	if caller.op != want || caller.id != "r7" {
+		t.Errorf("the file comes from the entity's file operation for r7, got %v %q", caller.op, caller.id)
+	}
+	if string(file) != "%PDF-1.7" || mime != "application/pdf" {
+		t.Errorf("got %q %q", file, mime)
+	}
+
+	plain := view.New(view.NewCallerLister(view.NewRecords().Caller(&recordCaller{}), view.Ops{Module: "m"}, newMockList), &conformance.MockRecord{})
+	var err error
+	plain.(view.FileReader).ReadFile("r7", func(_ []byte, _ string, e error) { err = e })
+	if err != view.ErrNoFileDownload {
+		t.Fatalf("a transport without downloads answers ErrNoFileDownload, got %v", err)
 	}
 }

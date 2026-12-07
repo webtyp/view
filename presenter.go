@@ -428,3 +428,15 @@ func (c *crudPresenter) Delete(ids []string, done func(error)) {
 }
 
 func typeName(name string) string { return name }
+
+// ReadFile implements FileReader.
+func (c *core) ReadFile(id string, done func(file []byte, mime string, err error)) {
+	fr, ok := c.lister.(interface {
+		readFile(id string, done func(file []byte, mime string, err error))
+	})
+	if !ok {
+		done(nil, "", ErrNoFileDownload)
+		return
+	}
+	fr.readFile(id, done)
+}

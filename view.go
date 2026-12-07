@@ -98,6 +98,18 @@ func (e fileUploadError) Error() string { return lang.Translate(string(e)).Strin
 // ErrNoFileUpload is what SaveFile answers when the connection to the server cannot carry a file.
 const ErrNoFileUpload fileUploadError = "This connection does not upload files"
 
+// FileReader reads the file of one record of the presenter's entity (its file field), through the transport's
+// router.FileFetcher: the bytes and their type. Every presenter built over NewCallerLister has it; a transport that
+// cannot download answers ErrNoFileDownload.
+//
+//	presenter.(view.FileReader).ReadFile(item.ID, func(file []byte, mime string, err error) { … })
+type FileReader interface {
+	ReadFile(id string, done func(file []byte, mime string, err error))
+}
+
+// ErrNoFileDownload is what ReadFile answers when the connection to the server cannot bring a file.
+const ErrNoFileDownload fileUploadError = "Files cannot be opened over this connection"
+
 // Updater patches ONLY the named columns across every id, in a single
 // statement. It is deliberately NOT Save with a partial record: sending whole
 // records to change one column reverts, in silence, every other column that

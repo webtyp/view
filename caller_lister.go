@@ -207,6 +207,16 @@ func (b *callerLister) saveFile(rec model.Model, file []byte, done func(error)) 
 	})
 }
 
+// readFile downloads the file of the record id through the transport's router.FileFetcher.
+func (b *callerLister) readFile(id string, done func(file []byte, mime string, err error)) {
+	fetcher, ok := b.caller.(*recordsCaller).Caller.(router.FileFetcher)
+	if !ok {
+		done(nil, "", ErrNoFileDownload)
+		return
+	}
+	fetcher.FetchFile(router.Operation{Module: b.ops.Module, Entity: b.modelName + crud.FileOperationSuffix, Action: model.Read}, id, done)
+}
+
 func rowName(v any) string {
 	if m, ok := v.(model.Model); ok {
 		return m.ModelName()
