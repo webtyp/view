@@ -14,7 +14,7 @@ require (
 	webtyp.com/lang v0.1.24
 	webtyp.com/model v0.2.30
 	webtyp.com/msgtype v0.1.2
-	webtyp.com/router v0.5.11
+	webtyp.com/router v0.5.16
 	webtyp.com/time v0.6.8
 )
 
