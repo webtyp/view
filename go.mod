@@ -11,7 +11,7 @@ require (
 	webtyp.com/fmt v1.0.4
 	webtyp.com/input v0.2.9
 	webtyp.com/json v0.5.40
-	webtyp.com/lang v0.1.24
+	webtyp.com/lang v0.1.25
 	webtyp.com/model v0.2.30
 	webtyp.com/msgtype v0.1.2
 	webtyp.com/router v0.5.17
