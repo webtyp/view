@@ -176,6 +176,37 @@ func (b *callerLister) save(recs []model.Model, done func(error)) {
 	})
 }
 
+// saveFile creates one record with its file through the transport's router.FileSender: the record's fields go as
+// the query and the file as the body (rpc, crud's loopback).
+func (b *callerLister) saveFile(rec model.Model, file []byte, done func(error)) {
+	sender, ok := b.caller.(*recordsCaller).Caller.(router.FileSender)
+	if !ok {
+		done(ErrNoFileUpload)
+		return
+	}
+	raw := b.newList().Append()
+	saved, ok := raw.(Record)
+	if !ok {
+		done(fmt.Err(opSaveListerPrefix, "row type", rowName(raw), "has no Item(): mark its fields with Item: model.ItemLabel and run ormc"))
+		return
+	}
+	// Every file is a new record: rec's values are copied without its key, and the server gives the row its id.
+	schema := rec.Schema()
+	values := model.ReadValues(schema, rec.Pointers())
+	for i := range schema {
+		if schema[i].IsPK() {
+			values[i] = nil
+		}
+	}
+	model.WriteValues(schema, saved.Pointers(), values)
+	sender.SendFile(b.opCreate, saved, file, saved, func(err error) {
+		if err == nil {
+			b.records.Put(saved)
+		}
+		done(err)
+	})
+}
+
 func rowName(v any) string {
 	if m, ok := v.(model.Model); ok {
 		return m.ModelName()
@@ -254,6 +285,10 @@ func (b *callerSave) List(args crud.ReadArgs, done func([]Record, error)) {
 	b.list(args, done)
 }
 
+func (b *callerSave) SaveFile(rec model.Model, file []byte, done func(error)) {
+	b.saveFile(rec, file, done)
+}
+
 func (b *callerSave) Save(recs []model.Model, done func(error)) {
 	b.save(recs, done)
 }
@@ -290,6 +325,10 @@ func (b *callerSaveUpdate) List(args crud.ReadArgs, done func([]Record, error)) 
 	b.list(args, done)
 }
 
+func (b *callerSaveUpdate) SaveFile(rec model.Model, file []byte, done func(error)) {
+	b.saveFile(rec, file, done)
+}
+
 func (b *callerSaveUpdate) Save(recs []model.Model, done func(error)) {
 	b.save(recs, done)
 }
@@ -304,6 +343,10 @@ type callerSaveDelete struct {
 
 func (b *callerSaveDelete) List(args crud.ReadArgs, done func([]Record, error)) {
 	b.list(args, done)
+}
+
+func (b *callerSaveDelete) SaveFile(rec model.Model, file []byte, done func(error)) {
+	b.saveFile(rec, file, done)
 }
 
 func (b *callerSaveDelete) Save(recs []model.Model, done func(error)) {
@@ -336,6 +379,10 @@ type callerCRUD struct {
 
 func (b *callerCRUD) List(args crud.ReadArgs, done func([]Record, error)) {
 	b.list(args, done)
+}
+
+func (b *callerCRUD) SaveFile(rec model.Model, file []byte, done func(error)) {
+	b.saveFile(rec, file, done)
 }
 
 func (b *callerCRUD) Save(recs []model.Model, done func(error)) {

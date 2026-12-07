@@ -215,6 +215,22 @@ func (c *core) save(recs []model.Model, done func(error)) {
 	b.Save(recs, done)
 }
 
+func (c *core) saveFile(rec model.Model, file []byte, done func(error)) {
+	if done == nil {
+		done = func(error) {}
+	}
+	if model.IsNil(rec) {
+		done(fmt.Err(opSavePrefix, "payload", "is nil"))
+		return
+	}
+	fs, ok := c.lister.(FileSaver)
+	if !ok {
+		done(ErrNoFileUpload)
+		return
+	}
+	fs.SaveFile(rec, file, done)
+}
+
 func (c *core) update(ids []string, rec model.Model, fields []string, done func(error)) {
 	if done == nil {
 		done = func(error) {}
@@ -319,6 +335,10 @@ type saveable struct {
 	*core
 }
 
+func (s *saveable) SaveFile(rec model.Model, file []byte, done func(error)) {
+	s.saveFile(rec, file, done)
+}
+
 func (s *saveable) Save(recs []model.Model, done func(error)) {
 	s.save(recs, done)
 }
@@ -343,6 +363,10 @@ type saveableUpdatable struct {
 	*core
 }
 
+func (su *saveableUpdatable) SaveFile(rec model.Model, file []byte, done func(error)) {
+	su.saveFile(rec, file, done)
+}
+
 func (su *saveableUpdatable) Save(recs []model.Model, done func(error)) {
 	su.save(recs, done)
 }
@@ -353,6 +377,10 @@ func (su *saveableUpdatable) Update(ids []string, rec model.Model, fields []stri
 
 type saveableDeletable struct {
 	*core
+}
+
+func (sd *saveableDeletable) SaveFile(rec model.Model, file []byte, done func(error)) {
+	sd.saveFile(rec, file, done)
 }
 
 func (sd *saveableDeletable) Save(recs []model.Model, done func(error)) {
@@ -381,6 +409,10 @@ type crudPresenter struct {
 
 func (c *crudPresenter) OnChange(fn func()) {
 	c.core.OnChange(fn)
+}
+
+func (c *crudPresenter) SaveFile(rec model.Model, file []byte, done func(error)) {
+	c.saveFile(rec, file, done)
 }
 
 func (c *crudPresenter) Save(recs []model.Model, done func(error)) {

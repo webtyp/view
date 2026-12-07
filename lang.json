@@ -2,6 +2,8 @@
   "languages": ["es", "zh", "hi", "ar", "pt", "fr", "de", "ru"],
   "keys": {
     "\u003cunnamed type\u003e": ["\u003ctipo sin nombre\u003e", "\u003c未命名类型\u003e", "\u003cअनाम प्रकार\u003e", "\u003cنوع غير مسمى\u003e", "\u003ctipo sem nome\u003e", "\u003ctype sans nom\u003e", "\u003cunbenannter Typ\u003e", "\u003cбезымянный тип\u003e"],
+    "Saved": ["Guardado", "已保存", "सहेजा गया", "تم الحفظ", "Salvo", "Enregistré", "Gespeichert", "Сохранено"],
+    "This connection does not upload files": ["Esta conexión no sube archivos", "此连接不上传文件", "यह कनेक्शन फ़ाइलें अपलोड नहीं करता", "هذا الاتصال لا يرفع الملفات", "Esta conexão não envia arquivos", "Cette connexion n’envoie pas de fichiers", "Diese Verbindung lädt keine Dateien hoch", "Это соединение не загружает файлы"],
     "a demo needs a page name": ["una demo necesita un nombre de página", "演示需要一个页面名称", "डेमो को पेज का नाम चाहिए", "يحتاج العرض التجريبي إلى اسم للصفحة", "uma demo precisa de um nome de página", "une démo a besoin d'un nom de page", "eine Demo braucht einen Seitennamen", "демо нужно название страницы"],
     "add the screens of the module to the demo": ["agrega las pantallas del módulo a la demo", "将模块的界面添加到演示中", "मॉड्यूल की स्क्रीन डेमो में जोड़ें", "أضف شاشات الوحدة إلى العرض التجريبي", "adicione as telas do módulo à demo", "ajoutez les écrans du module à la démo", "fügen Sie der Demo die Bildschirme des Moduls hinzu", "добавьте экраны модуля в демо"],
     "does not implement": ["no implementa", "未实现", "लागू नहीं करता", "لا يطبق", "não implementa", "n'implémente pas", "implementiert nicht", "не реализует"],

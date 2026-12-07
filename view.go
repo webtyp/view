@@ -81,6 +81,23 @@ type Saver interface {
 	Save(recs []model.Model, done func(error))
 }
 
+// FileSaver creates one record that carries a file: rec holds the record's other fields and file the raw bytes of
+// its file field (an input.FileKind), already checked in the browser with the field's ValidateFile. One file, one
+// new record (ARCHITECTURE D46): rec's key is not sent, the server gives each row its id. Every presenter that saves offers it; a transport that does not upload files
+// (router.FileSender) answers ErrNoFileUpload.
+//
+//	if fs, ok := presenter.(view.FileSaver); ok { fs.SaveFile(rec, photo, done) }
+type FileSaver interface {
+	SaveFile(rec model.Model, file []byte, done func(error))
+}
+
+type fileUploadError string
+
+func (e fileUploadError) Error() string { return lang.Translate(string(e)).String() }
+
+// ErrNoFileUpload is what SaveFile answers when the connection to the server cannot carry a file.
+const ErrNoFileUpload fileUploadError = "This connection does not upload files"
+
 // Updater patches ONLY the named columns across every id, in a single
 // statement. It is deliberately NOT Save with a partial record: sending whole
 // records to change one column reverts, in silence, every other column that
