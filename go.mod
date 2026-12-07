@@ -4,17 +4,17 @@ go 1.26.8
 
 require (
 	webtyp.com/country v0.0.2
-	webtyp.com/crud v0.0.27
+	webtyp.com/crud v0.0.28
 	webtyp.com/ddl v0.0.62
 	webtyp.com/dom v0.13.35
-	webtyp.com/events v0.1.15
+	webtyp.com/events v0.1.17
 	webtyp.com/fmt v1.0.4
 	webtyp.com/input v0.2.9
 	webtyp.com/json v0.5.40
 	webtyp.com/lang v0.1.24
 	webtyp.com/model v0.2.30
 	webtyp.com/msgtype v0.1.2
-	webtyp.com/router v0.5.16
+	webtyp.com/router v0.5.17
 	webtyp.com/time v0.6.8
 )
 
