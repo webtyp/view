@@ -2,6 +2,7 @@ package view
 
 import (
 	"webtyp.com/country"
+	"webtyp.com/document"
 	"webtyp.com/dom"
 	"webtyp.com/events"
 	"webtyp.com/lang"
@@ -33,6 +34,14 @@ type BrowserDeps struct {
 	//
 	//	if d.Notices != nil { d.Notices.Subscribe(clinicalencounter.AgendaChanged, func(events.Event) { reload() }) }
 	Notices events.Subscriber
+	// Can says whether the signed-in person may do action on resource, with the same rule the server applies
+	// (User.Can): a screen shows only the actions it allows. nil = nobody signed in: no action that changes data.
+	//
+	//	crudview.Config{Presenter: p, Can: d.Can}
+	Can func(resource model.Resource, action model.Action) bool
+	// Documents selects the rendering engine for each printable document requirement declared by a screen
+	// via d.Documents.Require(keeps, paper). Built once by appkit/browser from Browser.DocumentEngines.
+	Documents *document.Catalog
 }
 
 // ModuleBrowser is what a module adds to the browser. Zero on the server.

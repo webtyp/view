@@ -50,19 +50,34 @@ type Screen struct {
 	Children      []Screen       // group only
 }
 
+// CardSplit chooses how a two-card screen divides the desktop width between
+// PrimaryCard and SecondaryCard. The zero value (SplitTwoThirds) gives two
+// thirds to PrimaryCard and one third to SecondaryCard, the default for
+// form-plus-list screens.
+type CardSplit uint8
+
+const (
+	SplitTwoThirds     CardSplit = iota // 2/3 primary, 1/3 secondary (default)
+	SplitHalf                           // 1/2 primary, 1/2 secondary
+	SplitThreeQuarters                  // 3/4 primary, 1/4 secondary
+)
+
 // SecondaryCard is the secondary card of a two-card screen, in three bands the renderer stacks: Controls on top
 // (a search, a picker), List in the middle (it scrolls inside the card), Footer at the bottom (actions). List is
-// required; Controls and Footer are optional.
+// required; Controls, Footer and Split are optional.
 //
 //	view.SecondaryCard{Controls: patientPicker, List: todayList}
 type SecondaryCard struct {
 	Controls dom.Component
 	List     dom.Component
 	Footer   dom.Component
+	Split    CardSplit // optional: desktop width split between PrimaryCard and SecondaryCard (default SplitTwoThirds)
 }
 
 // isEmpty reports the zero value: the screen has no secondary card.
-func (a SecondaryCard) isEmpty() bool { return a.Controls == nil && a.List == nil && a.Footer == nil }
+func (a SecondaryCard) isEmpty() bool {
+	return a.Controls == nil && a.List == nil && a.Footer == nil && a.Split == 0
+}
 
 const (
 	errScreenNoID            = "view: screen has no ID"
