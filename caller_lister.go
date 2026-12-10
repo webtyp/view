@@ -126,6 +126,13 @@ func (b *callerLister) RunAction(op router.Operation, args model.Encodable, done
 	done(errUnknownAction(op))
 }
 
+func (b *callerLister) callOp(op router.Operation, args model.Encodable, done func(error)) {
+	if done == nil {
+		done = func(error) {}
+	}
+	b.caller.Call(op, args, nil, done)
+}
+
 var (
 	opReloadPrefix     = "view: Reload:"
 	opSaveListerPrefix = "view: Save:"

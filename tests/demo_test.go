@@ -11,8 +11,10 @@ import (
 
 type mockDemoModule struct{}
 
-func (m mockDemoModule) ModelName() string                   { return "demo_mod" }
-func (m mockDemoModule) Definition() model.ModuleDefinition { return model.ModuleDefinition{Name: m.ModelName()} }
+func (m mockDemoModule) ModelName() string { return "demo_mod" }
+func (m mockDemoModule) Definition() model.ModuleDefinition {
+	return model.ModuleDefinition{Name: m.ModelName()}
+}
 func (m mockDemoModule) MountOperations(reg crud.Registry) {}
 
 func TestDemo_ValidateNamesFirstMissingField(t *testing.T) {
@@ -51,16 +53,41 @@ func TestDemo_ValidateNamesFirstMissingField(t *testing.T) {
 			wantErr: view.ErrDemoNoScreens,
 		},
 		{
-			name: "complete Demo",
+			name: "no case",
+			demo: view.Demo{
+				Label:    "Patient Directory",
+				Timezone: "America/Santiago",
+				Modules:  []crud.Module{mockDemoModule{}},
+				Screens: func(d view.BrowserDeps) []view.Screen {
+					return nil
+				},
+			},
+			wantErr: view.ErrDemoNoCases,
+		},
+		{
+			name: "two cases, one without a name",
+			demo: view.Demo{
+				Label:    "Patient Directory",
+				Timezone: "America/Santiago",
+				Modules:  []crud.Module{mockDemoModule{}},
+				Screens: func(d view.BrowserDeps) []view.Screen {
+					return nil
+				},
+				Cases: []view.DemoCase{{Name: "General practice", ActingAs: "u1"}, {ActingAs: "u2"}},
+			},
+			wantErr: view.ErrDemoCaseNoName,
+		},
+		{
+			name: "complete Demo, one case needs no name",
 			demo: view.Demo{
 				Label:      "Patient Directory",
 				Timezone:   "America/Santiago",
-				ActingAs:   "u1",
 				Modules:    []crud.Module{mockDemoModule{}},
 				Migrations: []ddl.Step{},
 				Screens: func(d view.BrowserDeps) []view.Screen {
 					return nil
 				},
+				Cases: []view.DemoCase{{ActingAs: "u1"}},
 			},
 			wantErr: nil,
 		},

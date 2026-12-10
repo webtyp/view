@@ -162,6 +162,8 @@ type config struct {
 	description       lang.Text
 	emptyMessage      lang.Text
 	filter            func() model.Model
+	peopleDoNotCreate bool
+	chosenButtons     []ChosenButton
 }
 
 // Option is a functional configuration option for New.
@@ -211,6 +213,18 @@ func WithEmpty(msg lang.Text) Option {
 	return func(c *config) { c.emptyMessage = msg }
 }
 
+// PeopleDoNotCreate declares that people do not create new records on this screen, even when the entity allows
+// Create on the server (e.g. records created by another module or by the system): the returned Presenter is not a
+// Saver, so the screen offers no "+" button.
+func PeopleDoNotCreate() Option {
+	return func(c *config) { c.peopleDoNotCreate = true }
+}
+
+// WithButtonForChosen adds one or more buttons shown below the chosen record in its detail panel.
+func WithButtonForChosen(buttons ...ChosenButton) Option {
+	return func(c *config) { c.chosenButtons = append(c.chosenButtons, buttons...) }
+}
+
 // New builds the presenter over a Lister. Mandatory collaborators are
 // positional; a nil/empty mandatory value panics — a loud development
 // diagnostic.
@@ -229,6 +243,9 @@ func New(
 	if model.IsNil(record) {
 		panic("view: New: record is required")
 	}
+	if l.Records() == nil {
+		panic("view: New: the lister's Records is required — give it its own view.NewRecords()")
+	}
 	if sf, ok := record.(model.SearchFirst); ok && sf.ListsOnlyAfterSearch() && l.Page().declared().First != 0 {
 		panic("view: New: the record lists only after a search; its Page.First must be 0")
 	}
@@ -236,6 +253,14 @@ func New(
 	cfg := &config{}
 	for _, opt := range opts {
 		opt(cfg)
+	}
+	for _, btn := range cfg.chosenButtons {
+		if !btn.Operation.Valid() {
+			panic("view: WithButtonForChosen: ChosenButton.Operation must be a valid router.Operation")
+		}
+		if btn.Label == "" {
+			panic("view: WithButtonForChosen: ChosenButton.Label is required")
+		}
 	}
 
 	c := &core{
@@ -248,11 +273,15 @@ func New(
 		fieldOptions:      cfg.fieldOptions,
 		newRecord:         cfg.newRecord,
 		filter:            cfg.filter,
+		chosenButtons:     cfg.chosenButtons,
 	}
 
 	_, hasS := l.(Saver)
 	_, hasU := l.(Updater)
 	_, hasD := l.(Deleter)
+	if cfg.peopleDoNotCreate {
+		hasS = false
+	}
 
 	switch {
 	case hasS && hasU && hasD:

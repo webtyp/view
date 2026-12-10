@@ -13,6 +13,7 @@ type Session struct {
 	Name    string            // the app's name (appkit.App.Name): titles the entry screens and the chassis; the logo is the one derived from docs/logo/logo.png
 	Caller  router.Caller     // the connection to the server, for the screens
 	Notices events.Subscriber // server notices stream for signed-in users (sse.UserNotices); nil when not signed in
+	Sync    Sync              // this device's offline work (D6); nil when no module works offline
 	Zone    time.Zone
 	Screens []Screen // the menu, in the order of the app's modules (the first one opens first)
 

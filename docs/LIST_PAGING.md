@@ -52,7 +52,8 @@ func (m *Module) listThings(search, after string, limit int64) ([]Thing, error) 
 		qb = qb.Where(Thing_.Id).Gt(after)
 	}
 	qb = qb.OrderBy(Thing_.Id).Asc().Limit(int(limit))
-	rows, err := ReadAllThing(qb)
+	var rows ThingList
+	err := qb.ReadList(&rows)
 	…
 }
 ```

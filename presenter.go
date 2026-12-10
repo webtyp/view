@@ -9,11 +9,12 @@ import (
 )
 
 var (
-	opSavePrefix   = "view: Save"
-	opUpdatePrefix = "view: Update"
-	opDeletePrefix = "view: Delete"
-	identLister    = "lister"
-	identID        = "id"
+	opSavePrefix         = "view: Save"
+	opUpdatePrefix       = "view: Update"
+	opDeletePrefix       = "view: Delete"
+	opRunForChosenPrefix = "view: RunForChosen"
+	identLister          = "lister"
+	identID              = "id"
 )
 
 type core struct {
@@ -26,6 +27,7 @@ type core struct {
 	fieldOptions      []FieldChoices
 	newRecord         func() Record
 	filter            func() model.Model // WithFilter; nil = every row the lister reads
+	chosenButtons     []ChosenButton
 
 	order    []string // ids of the listed rows, in List order; ids put later go first
 	selected string
@@ -304,6 +306,53 @@ func (c *core) Run(op router.Operation, done func(error)) {
 		}
 		c.Reload(done)
 	})
+}
+
+func (c *core) ChosenButtons() []ChosenButton {
+	return c.chosenButtons
+}
+
+func (c *core) RunForChosen(op router.Operation, chosen model.Model, done func(error)) {
+	if done == nil {
+		done = func(error) {}
+	}
+	var btn *ChosenButton
+	for i := range c.chosenButtons {
+		if c.chosenButtons[i].Operation == op {
+			btn = &c.chosenButtons[i]
+			break
+		}
+	}
+	if btn == nil {
+		done(errUnknownAction(op))
+		return
+	}
+	if model.IsNil(chosen) {
+		done(fmt.Err(opRunForChosenPrefix, "record", "is nil"))
+		return
+	}
+	var args model.Encodable
+	if btn.Args != nil {
+		args = btn.Args(chosen)
+	}
+	onDone := func(err error) {
+		if err != nil {
+			done(err)
+			return
+		}
+		c.Reload(done)
+	}
+	if caller, ok := c.lister.(interface {
+		callOp(op router.Operation, args model.Encodable, done func(error))
+	}); ok {
+		caller.callOp(op, args, onDone)
+		return
+	}
+	if runner, ok := c.lister.(ActionRunner); ok {
+		runner.RunAction(op, args, onDone)
+		return
+	}
+	done(errUnknownAction(op))
 }
 
 func (c *core) delete(ids []string, done func(error)) {

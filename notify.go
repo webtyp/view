@@ -61,6 +61,27 @@ type UsesNotifier interface {
 	UseNotifier(n Notifier)
 }
 
+// SaveNotifier is a Notifier that knows where a save landed (D10): on the server, or only on this device.
+type SaveNotifier interface {
+	NotifySaved()
+}
+
+// textSaved is what a save says when the notifier does not know where it landed.
+const textSaved = lang.Text("Saved")
+
+// NotifySaved tells the person a save worked. A screen calls it instead of writing the text: the chassis says
+// «Saved» or «Saved on this device». n nil does nothing.
+func NotifySaved(n Notifier) {
+	if n == nil {
+		return
+	}
+	if s, ok := n.(SaveNotifier); ok {
+		s.NotifySaved()
+		return
+	}
+	n.Notify(msgtype.Success, lang.Translate(textSaved).String(), Auto())
+}
+
 // ErrorMessage turns an operation error (including transport errors that expose
 // a clean Message() without status prefixes) into a translated user-facing string.
 func ErrorMessage(err error) string {

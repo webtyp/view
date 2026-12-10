@@ -117,6 +117,10 @@ func main() {
 
 Expected result: The operation executes asynchronously and reloads the presenter on success.
 
+### Offline state
+
+`Session.Sync` (`nil` = online only) gives a layout `SyncStatus` (online, pending, refused, last sync, persisted) and the tray of refused writes; any screen that saves calls `view.NotifySaved(notifier)` so the chassis says «Saved» or «Saved on this device».
+
 ## Documentation Map
 
 | Order | Document | What question it answers & when to read it |

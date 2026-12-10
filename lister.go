@@ -30,7 +30,7 @@ type Lister interface {
 
 	// Records is the page's shared copy this lister's rows live in. A lister puts
 	// the record a Save answered with and removes deleted ids itself (Stage 3);
-	// view puts the rows of List.
+	// view puts the rows of List. Never nil: a lister of its own keeps one view.NewRecords() (view.New refuses nil).
 	Records() *Records
 }
 

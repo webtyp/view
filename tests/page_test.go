@@ -49,3 +49,18 @@ func TestNew_SearchFirstNeedsAnEmptyOpening(t *testing.T) {
 func TestNew_SearchFirstWithEmptyOpeningIsAccepted(t *testing.T) {
 	view.New(&conformance.FakeLister{PageSize: view.Page{First: 0, Size: 20}}, &searchFirstRecord{})
 }
+
+// recordlessLister is a lister that forgot its Records.
+type recordlessLister struct{ conformance.FakeLister }
+
+func (*recordlessLister) Records() *view.Records { return nil }
+
+// A lister without Records is refused when the screen is built, not with a nil pointer when it first draws.
+func TestNew_ListerWithoutRecordsIsRefused(t *testing.T) {
+	defer func() {
+		if r := recover(); r != "view: New: the lister's Records is required — give it its own view.NewRecords()" {
+			t.Errorf("panic = %v", r)
+		}
+	}()
+	view.New(&recordlessLister{}, &conformance.MockRecord{})
+}

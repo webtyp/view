@@ -36,7 +36,24 @@ type ActionRunner interface {
 	RunAction(op router.Operation, args model.Encodable, done func(error))
 }
 
-// Compile-time checks that every presenter variant implements Actioner.
+// ChosenButton is a button shown below the chosen record in its detail panel. Clicking it runs Operation with the
+// arguments Args builds from that record (after syncing any editable fields the person filled in).
+type ChosenButton struct {
+	Operation router.Operation // the operation the button runs, with its module
+	Label     lang.Text        // button text (dictionary key)
+	Confirm   lang.Text        // question asked before running; "" = runs on click
+	// Args builds the op's arguments from the chosen record (with any editable fields synced into it).
+	// nil = the op takes no arguments.
+	Args func(chosen model.Model) model.Encodable
+}
+
+// ChosenActioner is implemented by EVERY Presenter view.New returns.
+type ChosenActioner interface {
+	ChosenButtons() []ChosenButton
+	RunForChosen(op router.Operation, chosen model.Model, done func(error))
+}
+
+// Compile-time checks that every presenter variant implements Actioner and ChosenActioner.
 var (
 	_ Actioner = (*core)(nil)
 	_ Actioner = (*saveable)(nil)
@@ -46,4 +63,13 @@ var (
 	_ Actioner = (*saveableDeletable)(nil)
 	_ Actioner = (*updatableDeletable)(nil)
 	_ Actioner = (*crudPresenter)(nil)
+
+	_ ChosenActioner = (*core)(nil)
+	_ ChosenActioner = (*saveable)(nil)
+	_ ChosenActioner = (*updatable)(nil)
+	_ ChosenActioner = (*deletable)(nil)
+	_ ChosenActioner = (*saveableUpdatable)(nil)
+	_ ChosenActioner = (*saveableDeletable)(nil)
+	_ ChosenActioner = (*updatableDeletable)(nil)
+	_ ChosenActioner = (*crudPresenter)(nil)
 )
