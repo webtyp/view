@@ -42,6 +42,14 @@ type BrowserDeps struct {
 	// Documents selects the rendering engine for each printable document requirement declared by a screen
 	// via d.Documents.Require(keeps, paper). Built once by appkit/browser from Browser.DocumentEngines.
 	Documents *document.Catalog
+	// SecondFactor verifies or enrolls a second factor for the active session without naming the mode.
+	SecondFactor SecondFactor
+}
+
+// SecondFactor verifies or enrolls a second factor for the active session without naming the mode (e.g. passkey).
+type SecondFactor interface {
+	Verify(done func(err error))
+	Enroll(invitationCode string, done func(err error))
 }
 
 // ModuleBrowser is what a module adds to the browser. Zero on the server.
