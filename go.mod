@@ -4,8 +4,8 @@ go 1.27.4
 
 require (
 	webtyp.com/country v0.0.2
-	webtyp.com/crud v0.0.48
-	webtyp.com/ddl v0.0.64
+	webtyp.com/crud v0.0.49
+	webtyp.com/ddl v0.0.65
 	webtyp.com/document v0.0.5
 	webtyp.com/dom v0.13.41
 	webtyp.com/events v0.1.22
