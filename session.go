@@ -32,6 +32,7 @@ type Session struct {
 	Blocked      Blocked      // why the chassis shows a message instead of the screens
 	SignOut      func()       // ends the session; nil when the app has no sign-in
 	IdleSeconds  int          // seconds without activity before SignOut runs; 0 = 30 minutes
+	KeepAlive    func()       // refreshes the server session while the user is active; nil when none
 	SecondFactor SecondFactor // verifies or enrolls a second factor for the active session; nil when none
 
 	Log func(...any) // where the layout writes warnings
