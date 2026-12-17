@@ -114,3 +114,21 @@ func TestFileReader_ReadsTheFileOfARecord(t *testing.T) {
 		t.Fatalf("a transport without downloads answers ErrNoFileDownload, got %v", err)
 	}
 }
+
+// A screen that wraps the page's shared Caller in Records of its own (records.Caller(d.Caller)) still uploads: the
+// layers never stack, so the transport's router.FileSender stays one layer down.
+func TestFileSaver_UploadsThroughRecordsWrappedTwice(t *testing.T) {
+	caller := &fileCaller{}
+	shared := view.NewRecords().Caller(caller)
+	lister := view.NewCallerLister(view.NewRecords().Caller(shared), view.Ops{Module: "m"}, newMockList)
+	p := view.New(lister, &conformance.MockRecord{}, view.WithTitle("t"))
+
+	var err error
+	p.(view.FileSaver).SaveFile(&conformance.MockRecord{Name: "Logo"}, []byte("%PDF-1.7"), func(e error) { err = e })
+	if err != nil {
+		t.Fatalf("SaveFile through two Records layers: %v", err)
+	}
+	if string(caller.file) != "%PDF-1.7" {
+		t.Fatalf("the file must reach the transport, got %q", caller.file)
+	}
+}

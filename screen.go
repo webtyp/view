@@ -60,6 +60,7 @@ const (
 	SplitTwoThirds     CardSplit = iota // 2/3 primary, 1/3 secondary (default)
 	SplitHalf                           // 1/2 primary, 1/2 secondary
 	SplitThreeQuarters                  // 3/4 primary, 1/4 secondary
+	SplitOneThird                       // 1/3 primary, 2/3 secondary: the secondary card carries the heavier work
 )
 
 // SecondaryCard is the secondary card of a two-card screen, in three bands the renderer stacks: Controls on top
@@ -80,19 +81,19 @@ func (a SecondaryCard) isEmpty() bool {
 }
 
 const (
-	errScreenNoID            = "view: screen has no ID"
-	errScreenNoLabel         = "view: screen has no Label: "
-	errScreenNoIcon          = "view: screen has no Icon: "
-	errLeafNoPresenter       = "view: screen without Children needs a Presenter or a PrimaryCard: "
-	errLeafBoth              = "view: screen cannot have both a Presenter and a PrimaryCard: "
-	errLeafNoPermission      = "view: screen with a Presenter needs a Permission: "
-	errLeafHasHelp           = "view: screen with a Presenter takes its help from Presenter.Description (view.WithDescription), not Help: "
-	errPrimaryNoHelp         = "view: screen with a PrimaryCard needs Help: "
-	errSecondaryNoPrimary    = "view: a SecondaryCard needs a PrimaryCard: "
-	errSecondaryNoList       = "view: a SecondaryCard needs its List: "
-	errFocusNoSecondary      = "view: Focus chooses between two cards and needs a SecondaryCard: "
-	errGroupHasPresenter     = "view: screen with Children cannot have a Presenter, cards or Permission: "
-	errGroupNoHelp           = "view: screen with Children needs Help: "
+	errScreenNoID         = "view: screen has no ID"
+	errScreenNoLabel      = "view: screen has no Label: "
+	errScreenNoIcon       = "view: screen has no Icon: "
+	errLeafNoPresenter    = "view: screen without Children needs a Presenter or a PrimaryCard: "
+	errLeafBoth           = "view: screen cannot have both a Presenter and a PrimaryCard: "
+	errLeafNoPermission   = "view: screen with a Presenter needs a Permission: "
+	errLeafHasHelp        = "view: screen with a Presenter takes its help from Presenter.Description (view.WithDescription), not Help: "
+	errPrimaryNoHelp      = "view: screen with a PrimaryCard needs Help: "
+	errSecondaryNoPrimary = "view: a SecondaryCard needs a PrimaryCard: "
+	errSecondaryNoList    = "view: a SecondaryCard needs its List: "
+	errFocusNoSecondary   = "view: Focus chooses between two cards and needs a SecondaryCard: "
+	errGroupHasPresenter  = "view: screen with Children cannot have a Presenter, cards or Permission: "
+	errGroupNoHelp        = "view: screen with Children needs Help: "
 )
 
 // Validate reports the first rule a Screen (and its children) breaks, naming

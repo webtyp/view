@@ -33,8 +33,15 @@ type recordTable struct {
 // NewRecords returns an empty copy for one page.
 func NewRecords() *Records { return &Records{} }
 
-// Caller wraps c so every lister built over it (NewCallerLister) shares these Records.
-func (r *Records) Caller(c router.Caller) router.Caller { return &recordsCaller{Caller: c, records: r} }
+// Caller wraps c so every lister built over it (NewCallerLister) shares these Records. A c that is already the
+// Caller of some Records is unwrapped first: a second layer would hide the transport's capabilities (uploading and
+// downloading files) from the listers, which look for them one layer down.
+func (r *Records) Caller(c router.Caller) router.Caller {
+	if rc, ok := c.(*recordsCaller); ok {
+		c = rc.Caller
+	}
+	return &recordsCaller{Caller: c, records: r}
+}
 
 // Put inserts or replaces rows by model name and Item().ID, computing each item once.
 func (r *Records) Put(rows ...Record) {
