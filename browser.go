@@ -44,6 +44,15 @@ type BrowserDeps struct {
 	Documents *document.Catalog
 	// SecondFactor verifies or enrolls a second factor for the active session without naming the mode.
 	SecondFactor SecondFactor
+	// Device is what only a browser has (appkit/frontend.Device{}); nil in the server, demos and tests.
+	Device Device
+}
+
+// Device is what only a browser has (appkit/frontend.Device{}); a screen asks it for a capability with a type assertion:
+//
+//	p, ok := d.Device.(webauthn.PasskeyDevice)
+type Device interface {
+	WarnOnLeave(pending func() bool) // closing or reloading the page asks first while pending() is true
 }
 
 // SecondFactor verifies or enrolls a second factor for the active session without naming the mode (e.g. passkey).
