@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	webtyp.com/country v0.0.6
-	webtyp.com/crud v0.0.56
+	webtyp.com/crud v0.0.57
 	webtyp.com/ddl v0.0.68
 	webtyp.com/document v0.0.6
 	webtyp.com/dom v0.13.47
@@ -22,7 +22,7 @@ require (
 require (
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/context v0.0.23 // indirect
-	webtyp.com/definitioncheck v0.0.18 // indirect
+	webtyp.com/definitioncheck v0.0.19 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.5 // indirect
