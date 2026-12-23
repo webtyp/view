@@ -5,6 +5,7 @@ import (
 	"webtyp.com/document"
 	"webtyp.com/dom"
 	"webtyp.com/events"
+	"webtyp.com/fmt"
 	"webtyp.com/lang"
 	"webtyp.com/model"
 	"webtyp.com/router"
@@ -27,8 +28,19 @@ type BrowserDeps struct {
 	Countries       country.Catalog   // the installation's countries: the default and which come first (App.Countries); zero when the app set none
 	Use             model.ModuleUse   // how the current user uses the module (D3); zero when not scoped
 	LinkedRecordIDs []string          // record IDs linked to the current account for this module (D2)
-	// OpenForm opens the creation form of another module (D7) and calls onSaved with the created record's id and label.
-	OpenForm func(module string, onSaved func(RecordResult), onCancel func()) dom.Component
+	// OpenForm opens the creation form of another module, the same one its menu screen shows, with the fields in start
+	// already written (each Key a field name of that module's entity), and calls onSaved with the created record's id
+	// and label. appkit fills it when the layout draws forms (RecordForms); nil otherwise. module is the module's
+	// Definition.Name, given by the module that owns the field names (ARCHITECTURE D96).
+	//
+	//	d.OpenForm(clientdirectory.Definition.Name, []fmt.KeyValue{{Key: clientdirectory.Client_.Rut, Value: rut}}, picked, closed)
+	OpenForm func(module string, start []fmt.KeyValue, onSaved func(RecordResult), onCancel func()) dom.Component
+	// OpenRecord opens the record id of another module in the same form OpenForm uses, loaded from the server even
+	// when no list holds it. The form saves each field as it is written, like its menu screen; onSaved gets the
+	// record's id and current label when the person is done. Filled with OpenForm; nil otherwise (ARCHITECTURE D98).
+	//
+	//	d.OpenRecord(clientdirectory.Definition.Name, patientID, refreshed, closed)
+	OpenRecord func(module, id string, onSaved func(RecordResult), onCancel func()) dom.Component
 	// Notices are the notices the server sends to the signed-in user (sse.UserNotices): a topic with no data, after
 	// which the screen reads what changed through Caller. nil when nobody is signed in.
 	//

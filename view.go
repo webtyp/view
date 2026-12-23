@@ -60,6 +60,15 @@ type Presenter interface {
 	OnChange(fn func())
 }
 
+// Fetcher brings one record by its id from the server into the shared copy, so Select finds it even when no list
+// or search holds it: a form opened for that record from another screen (BrowserDeps.OpenRecord). An id the caller
+// may not see, or that does not exist, ends in ErrRecordNotFound. Every presenter view.New returns has it.
+//
+//	if f, ok := presenter.(view.Fetcher); ok { f.Fetch(id, func(err error) { rec := presenter.Select(id) }) }
+type Fetcher interface {
+	Fetch(id string, done func(error))
+}
+
 // Saver creates NEW records (a create operation): a record that already exists
 // is changed with Updater, never saved again — its id is written only by the
 // server, so a Save with an id is refused ("field written only by the server").
@@ -106,6 +115,13 @@ const ErrNoFileUpload fileUploadError = "This connection does not upload files"
 type FileReader interface {
 	ReadFile(id string, done func(file []byte, mime string, err error))
 }
+
+// ErrRecordNotFound is what Fetch answers when the record does not exist or the signed-in person may not see it.
+const ErrRecordNotFound recordError = "That record was not found"
+
+type recordError string
+
+func (e recordError) Error() string { return lang.Translate(string(e)).String() }
 
 // ErrNoFileDownload is what ReadFile answers when the connection to the server cannot bring a file.
 const ErrNoFileDownload fileUploadError = "Files cannot be opened over this connection"

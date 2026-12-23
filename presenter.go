@@ -31,8 +31,8 @@ type core struct {
 
 	order    []string // ids of the listed rows, in List order; ids put later go first
 	selected string
-	term     string // the search the listed rows answer ("" = none)
-	more     bool   // the last page was full: the server may have more rows for term
+	term     string   // the search the listed rows answer ("" = none)
+	more     bool     // the last page was full: the server may have more rows for term
 	known    []string // ids an earlier load listed: never shown again as freshly saved (another filter's rows)
 }
 
@@ -174,6 +174,31 @@ func (p *core) load(args crud.ReadArgs, appending, paged bool, done func(error))
 		p.more = paged && int64(len(rows)) == args.Limit
 		p.lister.Records().Put(rows...)
 		done(nil)
+	})
+}
+
+// Fetch reads the record id (crud.ReadArgs.ID) and puts it in the shared copy without changing what the list shows.
+func (p *core) Fetch(id string, done func(error)) {
+	if done == nil {
+		done = func(error) {}
+	}
+	if id == "" {
+		done(ErrRecordNotFound)
+		return
+	}
+	p.lister.List(crud.ReadArgs{ID: id, Limit: 1}, func(rows []Record, err error) {
+		if err != nil {
+			done(err)
+			return
+		}
+		for _, row := range rows {
+			if row.Item().ID == id {
+				p.lister.Records().Put(row)
+				done(nil)
+				return
+			}
+		}
+		done(ErrRecordNotFound)
 	})
 }
 
