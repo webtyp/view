@@ -4,13 +4,13 @@ go 1.27.4
 
 require (
 	webtyp.com/country v0.0.9
-	webtyp.com/crud v0.0.62
+	webtyp.com/crud v0.0.63
 	webtyp.com/ddl v0.0.69
 	webtyp.com/document v0.0.6
 	webtyp.com/dom v0.13.47
 	webtyp.com/events v0.1.24
-	webtyp.com/fmt v1.0.5
-	webtyp.com/input v0.2.20
+	webtyp.com/fmt v1.0.6
+	webtyp.com/input v0.2.23
 	webtyp.com/json v0.5.40
 	webtyp.com/lang v0.1.29
 	webtyp.com/model v0.2.38
