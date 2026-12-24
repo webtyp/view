@@ -42,6 +42,11 @@ type ChosenButton struct {
 	Operation router.Operation // the operation the button runs, with its module
 	Label     lang.Text        // button text (dictionary key)
 	Confirm   lang.Text        // question asked before running; "" = runs on click
+	// WhileRunning is told to the person when the button starts («Publishing…»); the screen's waiting stripe shows
+	// meanwhile. "" = nothing is said.
+	WhileRunning lang.Text
+	// WhenDone is told when it finishes without error («Site published»). "" = nothing is said; an error is always told.
+	WhenDone lang.Text
 	// Args builds the op's arguments from the chosen record (with any editable fields synced into it).
 	// nil = the op takes no arguments.
 	Args func(chosen model.Model) model.Encodable

@@ -28,6 +28,7 @@ Every operation a view calls is a typed `router.Operation`:
 2. The presenter validates permissions/records and dispatches a typed `router.Operation` to the backend.
 3. The backend (`callerLister`) sends the wire request through `router.Caller`.
 4. Asynchronous completion runs the `done(error)` callback; on success, `Reload` refreshes the list in place.
+5. A `ChosenButton` (an action on the record open in the form) may carry `WhileRunning` and `WhenDone` texts: the layout shows the first in the message bar while the call runs and the second when it succeeds; an error shows its own text.
 
 ## 4. Security Boundaries & Contracts
 
