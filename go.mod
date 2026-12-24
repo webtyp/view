@@ -3,16 +3,16 @@ module webtyp.com/view
 go 1.27.4
 
 require (
-	webtyp.com/country v0.0.9
-	webtyp.com/crud v0.0.63
+	webtyp.com/country v0.0.10
+	webtyp.com/crud v0.0.65
 	webtyp.com/ddl v0.0.69
 	webtyp.com/document v0.0.6
 	webtyp.com/dom v0.13.47
 	webtyp.com/events v0.1.24
 	webtyp.com/fmt v1.0.6
-	webtyp.com/input v0.2.23
+	webtyp.com/input v0.2.24
 	webtyp.com/json v0.5.40
-	webtyp.com/lang v0.1.29
+	webtyp.com/lang v0.1.30
 	webtyp.com/model v0.2.39
 	webtyp.com/msgtype v0.1.2
 	webtyp.com/router v0.5.31
