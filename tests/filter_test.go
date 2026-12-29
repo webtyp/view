@@ -71,3 +71,17 @@ func TestWithFilter_ListsOnlyTheCurrentFilter(t *testing.T) {
 		t.Fatalf("after save: items = %v, want l2 first", got)
 	}
 }
+
+// The app names a state no single field can show; the record keeps its place and its key.
+func TestWithItem_DecidesHowARecordShows(t *testing.T) {
+	p := view.New(&conformance.FakeLister{Rows: []view.Record{&conformance.MockRecord{ID: "1", Name: "ana"}}}, &conformance.MockRecord{},
+		view.WithItem(func(rec view.Record) model.Item {
+			it := rec.Item()
+			it.Description = "Draft"
+			return it
+		}))
+	p.Reload(nil)
+	if got := p.Items(); len(got) != 1 || got[0].ID != "1" || got[0].Label != "ana" || got[0].Description != "Draft" {
+		t.Fatalf("items = %+v", got)
+	}
+}

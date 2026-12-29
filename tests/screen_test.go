@@ -86,9 +86,11 @@ func TestScreen_InvalidShapesNameTheScreen(t *testing.T) {
 	floatingNoStage := leaf("x")
 	floatingNoStage.FloatingOver = &view.FloatingStage{}
 	floatingBadCompanion := leaf("x")
-	floatingBadCompanion.FloatingOver = &view.FloatingStage{Stage: comp(), Companion: &view.FloatingCompanion{Label: "Settings"}}
+	floatingBadCompanion.FloatingOver = &view.FloatingStage{Stage: comp(), Companions: []view.FloatingCompanion{{Label: "Settings"}}}
+	floatingTwoInOne := leaf("x")
+	floatingTwoInOne.FloatingOver = &view.FloatingStage{Stage: comp(), Companions: []view.FloatingCompanion{{Label: "Settings", Presenter: leafPresenter(), Card: comp()}}}
 	floatingValid := leaf("x")
-	floatingValid.FloatingOver = &view.FloatingStage{Stage: comp(), Companion: &view.FloatingCompanion{Label: "Settings", Presenter: leafPresenter()}}
+	floatingValid.FloatingOver = &view.FloatingStage{Stage: comp(), Companions: []view.FloatingCompanion{{Label: "Settings", Presenter: leafPresenter()}, {Label: "Search", Card: comp()}}}
 	if err := floatingValid.Validate(); err != nil {
 		t.Fatalf("valid FloatingOver screen rejected: %v", err)
 	}
@@ -110,7 +112,8 @@ func TestScreen_InvalidShapesNameTheScreen(t *testing.T) {
 		{"focus without secondary", focusNoSecondary, "needs a SecondaryCard: x"},
 		{"floating on primary", floatingOnPrimary, "FloatingOver requires a Presenter: x"},
 		{"floating without stage", floatingNoStage, "FloatingOver requires a Stage: x"},
-		{"floating bad companion", floatingBadCompanion, "FloatingOver.Companion requires Label and Presenter: x"},
+		{"floating bad companion", floatingBadCompanion, "requires a Label and either a Presenter or a Card: x"},
+		{"floating companion with both", floatingTwoInOne, "requires a Label and either a Presenter or a Card: x"},
 		{"leaf without permission", noPermission, "needs a Permission: x"},
 		{"leaf with Help", leafWithHelp, "not Help: x"},
 		{"group with presenter", groupWithPresenter, "cannot have a Presenter, cards or Permission: g"},

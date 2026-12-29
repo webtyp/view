@@ -59,24 +59,33 @@ type Screen struct {
 //		Permission: model.ResourceOf(&publicsite.SettingsModel),
 //		Presenter: sections,
 //		FloatingOver: &view.FloatingStage{
-//			Stage: preview, MainLabel: SectionsLabel, TabLabel: textEdit, Open: openSig,
-//			Companion: &view.FloatingCompanion{Label: SettingsLabel, Presenter: settings},
+//			Stage: preview, MainLabel: SectionsLabel, MainAdd: textAddSection, TabLabel: textEdit, Open: openSig,
+//			Companions: []view.FloatingCompanion{
+//				{Label: SettingsLabel, Presenter: settings},
+//				{Label: SearchLabel, Card: searchPanel},
+//			},
 //			OnReady: preview.SetSelectSection,
 //		},
 //	}
 type FloatingStage struct {
-	Stage     dom.Component                    // required: full-screen live view beneath the floating drawer
-	TabLabel  lang.Text                        // optional: floating pull-tab and drawer header label (default "Edit")
-	MainLabel lang.Text                        // optional: tab label of the main Presenter when Companion is set
-	Open      *dom.SignalBool                  // optional: open/close state shared with Stage for click-to-edit
-	Companion *FloatingCompanion               // optional: second Presenter tab inside the same drawer (e.g. settings)
-	OnReady   func(selectRecord func(id string)) // optional: hands Stage the selector to open a record on click
+	Stage      dom.Component                      // required: full-screen live view beneath the floating drawer
+	TabLabel   lang.Text                          // optional: floating pull-tab and drawer header label (default "Edit")
+	MainLabel  lang.Text                          // optional: tab label of the main Presenter when there are Companions
+	MainAdd    lang.Text                          // optional: what the button that adds a record to the main Presenter says (default "Add")
+	MainNote   dom.Component                      // optional: what to know before editing, above the list and the form of the main Presenter; hidden while a record is being added
+	Open       *dom.SignalBool                    // optional: open/close state shared with Stage for click-to-edit
+	Companions []FloatingCompanion                // optional: more tabs inside the same drawer (e.g. settings), in order
+	OnReady    func(selectRecord func(id string)) // optional: hands Stage the selector to open a record on click
+	OnChosen   func(recordID string)              // optional: told which record is open in the form; "" = none
+	Footer     dom.Component                      // optional: actions on the Stage as a whole, at the foot of the drawer
 }
 
-// FloatingCompanion adds a second Presenter tab inside a FloatingStage drawer (e.g. «Site settings» beside «Sections»).
+// FloatingCompanion is one more tab inside a FloatingStage drawer (e.g. «Site settings» beside «Sections»): the list
+// and form of a Presenter, or a Card the module draws itself. It has exactly one of the two.
 type FloatingCompanion struct {
-	Label     lang.Text // required: tab label
-	Presenter Presenter // required: companion Presenter
+	Label     lang.Text     // required: tab label
+	Presenter Presenter     // the records the tab lists and edits
+	Card      dom.Component // instead of Presenter: what the tab shows
 }
 
 // CardSplit chooses how a two-card screen divides the desktop width between
@@ -123,7 +132,7 @@ const (
 	errFocusNoSecondary   = "view: Focus chooses between two cards and needs a SecondaryCard: "
 	errFloatingNoPres     = "view: FloatingOver requires a Presenter: "
 	errFloatingNoStage    = "view: FloatingOver requires a Stage: "
-	errCompanionInvalid   = "view: FloatingOver.Companion requires Label and Presenter: "
+	errCompanionInvalid   = "view: each of FloatingOver.Companions requires a Label and either a Presenter or a Card: "
 	errGroupHasPresenter  = "view: screen with Children cannot have a Presenter, cards or Permission: "
 	errGroupNoHelp        = "view: screen with Children needs Help: "
 )
@@ -188,8 +197,10 @@ func (s Screen) Validate() error {
 		if s.FloatingOver.Stage == nil {
 			return fmt.Err(errFloatingNoStage + s.ID)
 		}
-		if c := s.FloatingOver.Companion; c != nil && (c.Label == "" || c.Presenter == nil) {
-			return fmt.Err(errCompanionInvalid + s.ID)
+		for _, c := range s.FloatingOver.Companions {
+			if c.Label == "" || (c.Presenter == nil) == (c.Card == nil) {
+				return fmt.Err(errCompanionInvalid + s.ID)
+			}
 		}
 	}
 	if s.Help != "" {

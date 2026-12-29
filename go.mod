@@ -7,7 +7,7 @@ require (
 	webtyp.com/crud v0.1.1
 	webtyp.com/ddl v0.0.70
 	webtyp.com/document v0.0.6
-	webtyp.com/dom v0.13.47
+	webtyp.com/dom v0.13.49
 	webtyp.com/events v0.1.25
 	webtyp.com/fmt v1.0.6
 	webtyp.com/input v0.2.25

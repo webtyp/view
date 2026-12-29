@@ -5,6 +5,7 @@ import (
 	"webtyp.com/crud"
 	"webtyp.com/ddl"
 	"webtyp.com/document"
+	"webtyp.com/events"
 	"webtyp.com/lang"
 	"webtyp.com/model"
 )
@@ -33,7 +34,14 @@ type Demo struct {
 	Modules    []crud.Module                // required: the operations the screens call
 	Migrations []ddl.Step                   // tables shown in «Database»; nil = no diagram
 	Screens    func(d BrowserDeps) []Screen // required
-	Countries  country.Catalog              // given to the screens as BrowserDeps.Countries; zero when the module needs none
+	// Events receives what Modules announce when a record is saved, as the app's broker does; nil = nobody listens. A
+	// module that reacts to changes subscribes to the same broker in seed.Demo.
+	//
+	//	broker := &inprocess.Broker{}
+	//	mod.WatchPublicModules(broker)
+	//	return view.Demo{Events: broker, …}
+	Events    events.Publisher
+	Countries country.Catalog // given to the screens as BrowserDeps.Countries; zero when the module needs none
 	// DocumentEngines draw the printable documents the screens show (BrowserDeps.Documents), as the app's
 	// Browser.DocumentEngines: the demo plays the app. nil when the module prints nothing.
 	//

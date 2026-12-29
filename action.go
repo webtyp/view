@@ -77,4 +77,6 @@ var (
 	_ ChosenActioner = (*saveableDeletable)(nil)
 	_ ChosenActioner = (*updatableDeletable)(nil)
 	_ ChosenActioner = (*crudPresenter)(nil)
+
+	_ ManualOrderer = (*core)(nil)
 )

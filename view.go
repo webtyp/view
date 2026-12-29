@@ -180,6 +180,8 @@ type config struct {
 	filter            func() model.Model
 	peopleDoNotCreate bool
 	chosenButtons     []ChosenButton
+	orderField        string
+	item              func(Record) model.Item
 }
 
 // Option is a functional configuration option for New.
@@ -222,6 +224,18 @@ func WithOptions(field string, opts ...fmt.KeyValue) Option {
 //	view.WithFilter(func() model.Model { return &MedicalHistory{PatientId: chosen.PatientId} })
 func WithFilter(filter func() model.Model) Option {
 	return func(c *config) { c.filter = filter }
+}
+
+// WithItem decides how a record shows in the list, for what its field marks (model.ItemLabel…) cannot say, such as the
+// name of a state. Start from rec.Item() and keep its ID.
+//
+//	view.WithItem(func(rec view.Record) model.Item {
+//		it := rec.Item()
+//		it.Description = stateName(rec.(*Order))
+//		return it
+//	})
+func WithItem(item func(rec Record) model.Item) Option {
+	return func(c *config) { c.item = item }
 }
 
 // WithEmpty sets what to show, and what to do, when the list has no records yet.
@@ -290,11 +304,19 @@ func New(
 		newRecord:         cfg.newRecord,
 		filter:            cfg.filter,
 		chosenButtons:     cfg.chosenButtons,
+		orderField:        cfg.orderField,
+		item:              cfg.item,
+	}
+	if cfg.orderField != "" {
+		c.orderAt = orderIndex(record, cfg.orderField)
 	}
 
 	_, hasS := l.(Saver)
 	_, hasU := l.(Updater)
 	_, hasD := l.(Deleter)
+	if cfg.orderField != "" && !hasU {
+		panic("view: WithManualOrder: the lister must be an Updater, moving a record saves its place")
+	}
 	if cfg.peopleDoNotCreate {
 		hasS = false
 	}

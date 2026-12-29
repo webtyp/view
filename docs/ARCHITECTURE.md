@@ -15,6 +15,7 @@ Every operation a view calls is a typed `router.Operation`:
 |---|---|---|
 | `presenter.go` | UI-agnostic core presenter (`Presenter`, `Saver`, `Updater`, `Deleter`) | view |
 | `caller_lister.go` | Remote backend adapter (`NewCallerLister`) invoking `router.Operation` | view |
+| `manual_order.go` | Records people put in order (`WithManualOrder`, `ManualOrderer`) | view |
 | `action.go` | List-wide action definitions (`Action`, `Actioner`, `ActionRunner`) | view |
 | `session.go` | Layout contract between app and renderer (`Brand`, `Session`, `Layout`) | view |
 | `screen.go`, `browser.go` | Navigation menu items and entry screen definitions (`Screen`, `Entry`, `EntryScreen` — a func type, one per sign-in mode, listed by the app); who is signed in (`User`) and the `Session` a layout draws | view |
@@ -29,6 +30,7 @@ Every operation a view calls is a typed `router.Operation`:
 3. The backend (`callerLister`) sends the wire request through `router.Caller`.
 4. Asynchronous completion runs the `done(error)` callback; on success, `Reload` refreshes the list in place.
 5. A `ChosenButton` (an action on the record open in the form) may carry `WhileRunning` and `WhenDone` texts: the layout shows the first in the message bar while the call runs and the second when it succeeds; an error shows its own text.
+6. `WithManualOrder(field)` lets people put the records in order by hand: `Items` follows the field, `ManualOrderer.Move` saves only the records whose place changed, one after the other, and a new record goes last. A searched or paged list has no place (`Place` = 0, 0), so nothing can be moved in it.
 
 ## 4. Security Boundaries & Contracts
 

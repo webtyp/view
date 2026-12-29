@@ -28,6 +28,9 @@ type core struct {
 	newRecord         func() Record
 	filter            func() model.Model // WithFilter; nil = every row the lister reads
 	chosenButtons     []ChosenButton
+	orderField        string // WithManualOrder; "" = the order the lister answers
+	item              func(Record) model.Item // WithItem; nil = the record's own Item
+	orderAt           int    // its index in the schema
 
 	order    []string // ids of the listed rows, in List order; ids put later go first
 	selected string
@@ -69,28 +72,46 @@ func (p *core) Record() Record {
 
 // Items: the rows of this model in the shared copy — those this presenter never
 // listed (saved here or elsewhere, synced) first, then the listed ones in List order.
-// When a search is active, only the rows matching the search (listed ones) are returned.
+// When a search is active, only the rows matching the search (listed ones) are returned. WithManualOrder puts them all
+// in the order people gave them instead.
 func (p *core) Items() []model.Item {
+	rows := p.rows()
+	if len(rows) == 0 {
+		return nil
+	}
+	items := make([]model.Item, len(rows))
+	for i := range rows {
+		items[i] = rows[i].item
+		if p.item != nil {
+			items[i] = p.item(rows[i].rec)
+		}
+	}
+	return items
+}
+
+// rows is what Items shows, with each record.
+func (p *core) rows() []recordEntry {
 	entries := p.lister.Records().items(p.record.ModelName())
-	var listed []model.Item
+	var rows []recordEntry
+	if p.term == "" {
+		for _, e := range entries {
+			if !containsID(p.order, e.item.ID) && !containsID(p.known, e.item.ID) {
+				rows = append(rows, e)
+			}
+		}
+	}
 	for _, id := range p.order {
 		for _, e := range entries {
 			if e.item.ID == id {
-				listed = append(listed, e.item)
+				rows = append(rows, e)
 				break
 			}
 		}
 	}
-	if p.term != "" {
-		return listed
+	if p.OrderedByHand() {
+		p.sortByHand(rows)
 	}
-	var fresh []model.Item
-	for _, e := range entries {
-		if !containsID(p.order, e.item.ID) && !containsID(p.known, e.item.ID) {
-			fresh = append(fresh, e.item)
-		}
-	}
-	return append(fresh, listed...)
+	return rows
 }
 
 func (p *core) OnChange(fn func()) { p.lister.Records().OnChange(p.record.ModelName(), fn) }
@@ -239,6 +260,7 @@ func (c *core) save(recs []model.Model, done func(error)) {
 		done(fmt.Err(opSavePrefix, ":", identLister, "does not implement", typeName("view.Saver")))
 		return
 	}
+	c.placeLast(recs)
 	b.Save(recs, done)
 }
 
@@ -255,6 +277,7 @@ func (c *core) saveFile(rec model.Model, file []byte, done func(error)) {
 		done(ErrNoFileUpload)
 		return
 	}
+	c.placeLast([]model.Model{rec})
 	fs.SaveFile(rec, file, done)
 }
 
