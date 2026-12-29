@@ -86,6 +86,10 @@ type FloatingCompanion struct {
 	Label     lang.Text     // required: tab label
 	Presenter Presenter     // the records the tab lists and edits
 	Card      dom.Component // instead of Presenter: what the tab shows
+	Add       lang.Text     // optional: what the button that adds a record to Presenter says (default "Add")
+	Note      dom.Component // optional: what goes above the list of Presenter; hidden while a record is open
+	// OnChosen is told which record of Presenter is open in the form; "" = none.
+	OnChosen func(recordID string)
 }
 
 // CardSplit chooses how a two-card screen divides the desktop width between
