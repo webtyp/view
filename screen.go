@@ -46,8 +46,37 @@ type Screen struct {
 	PrimaryCard   dom.Component  // leaf only, instead of Presenter: what goes in the primary card
 	SecondaryCard SecondaryCard  // optional with PrimaryCard: the secondary card; the zero value is no secondary card
 	Focus         *CardFocus     // optional with SecondaryCard: lets the module choose which card a phone shows
+	FloatingOver  *FloatingStage // optional with Presenter: floats the list and form inside a SideDrawer over Stage
 	Help          lang.Text      // group, or a card leaf: what the screen is for
 	Children      []Screen       // group only
+}
+
+// FloatingStage turns a Presenter screen into a full-screen live Stage (e.g. website preview, floor plan, printable
+// document) with its list and form floating inside a collapsible SideDrawer on the inline-end edge.
+//
+//	view.Screen{
+//		ID: SiteID, Label: SiteLabel, Icon: globe.Ref.ID(),
+//		Permission: model.ResourceOf(&publicsite.SettingsModel),
+//		Presenter: sections,
+//		FloatingOver: &view.FloatingStage{
+//			Stage: preview, MainLabel: SectionsLabel, TabLabel: textEdit, Open: openSig,
+//			Companion: &view.FloatingCompanion{Label: SettingsLabel, Presenter: settings},
+//			OnReady: preview.SetSelectSection,
+//		},
+//	}
+type FloatingStage struct {
+	Stage     dom.Component                    // required: full-screen live view beneath the floating drawer
+	TabLabel  lang.Text                        // optional: floating pull-tab and drawer header label (default "Edit")
+	MainLabel lang.Text                        // optional: tab label of the main Presenter when Companion is set
+	Open      *dom.SignalBool                  // optional: open/close state shared with Stage for click-to-edit
+	Companion *FloatingCompanion               // optional: second Presenter tab inside the same drawer (e.g. settings)
+	OnReady   func(selectRecord func(id string)) // optional: hands Stage the selector to open a record on click
+}
+
+// FloatingCompanion adds a second Presenter tab inside a FloatingStage drawer (e.g. «Site settings» beside «Sections»).
+type FloatingCompanion struct {
+	Label     lang.Text // required: tab label
+	Presenter Presenter // required: companion Presenter
 }
 
 // CardSplit chooses how a two-card screen divides the desktop width between
@@ -92,6 +121,9 @@ const (
 	errSecondaryNoPrimary = "view: a SecondaryCard needs a PrimaryCard: "
 	errSecondaryNoList    = "view: a SecondaryCard needs its List: "
 	errFocusNoSecondary   = "view: Focus chooses between two cards and needs a SecondaryCard: "
+	errFloatingNoPres     = "view: FloatingOver requires a Presenter: "
+	errFloatingNoStage    = "view: FloatingOver requires a Stage: "
+	errCompanionInvalid   = "view: FloatingOver.Companion requires Label and Presenter: "
 	errGroupHasPresenter  = "view: screen with Children cannot have a Presenter, cards or Permission: "
 	errGroupNoHelp        = "view: screen with Children needs Help: "
 )
@@ -112,7 +144,7 @@ func (s Screen) Validate() error {
 		return fmt.Err(errScreenNoIcon + s.ID)
 	}
 	if len(s.Children) > 0 {
-		if s.Presenter != nil || s.PrimaryCard != nil || !s.SecondaryCard.isEmpty() || s.Focus != nil || s.Permission != "" {
+		if s.Presenter != nil || s.PrimaryCard != nil || !s.SecondaryCard.isEmpty() || s.Focus != nil || s.FloatingOver != nil || s.Permission != "" {
 			return fmt.Err(errGroupHasPresenter + s.ID)
 		}
 		if s.Help == "" {
@@ -138,6 +170,9 @@ func (s Screen) Validate() error {
 		return fmt.Err(errLeafNoPermission + s.ID)
 	}
 	if s.PrimaryCard != nil {
+		if s.FloatingOver != nil {
+			return fmt.Err(errFloatingNoPres + s.ID)
+		}
 		if s.Help == "" {
 			return fmt.Err(errPrimaryNoHelp + s.ID)
 		}
@@ -148,6 +183,14 @@ func (s Screen) Validate() error {
 			return fmt.Err(errFocusNoSecondary + s.ID)
 		}
 		return nil
+	}
+	if s.FloatingOver != nil {
+		if s.FloatingOver.Stage == nil {
+			return fmt.Err(errFloatingNoStage + s.ID)
+		}
+		if c := s.FloatingOver.Companion; c != nil && (c.Label == "" || c.Presenter == nil) {
+			return fmt.Err(errCompanionInvalid + s.ID)
+		}
 	}
 	if s.Help != "" {
 		return fmt.Err(errLeafHasHelp + s.ID)

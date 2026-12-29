@@ -82,6 +82,16 @@ func TestScreen_InvalidShapesNameTheScreen(t *testing.T) {
 	secondaryNoPrimary.SecondaryCard = view.SecondaryCard{List: comp()}
 	secondaryNoList := view.Screen{ID: "x", Label: "X", Icon: "x", Permission: "p", Help: "h", PrimaryCard: comp(), SecondaryCard: view.SecondaryCard{Controls: comp()}}
 	focusNoSecondary := view.Screen{ID: "x", Label: "X", Icon: "x", Permission: "p", Help: "h", PrimaryCard: comp(), Focus: view.NewCardFocus()}
+	floatingOnPrimary := view.Screen{ID: "x", Label: "X", Icon: "x", Permission: "p", Help: "h", PrimaryCard: comp(), FloatingOver: &view.FloatingStage{Stage: comp()}}
+	floatingNoStage := leaf("x")
+	floatingNoStage.FloatingOver = &view.FloatingStage{}
+	floatingBadCompanion := leaf("x")
+	floatingBadCompanion.FloatingOver = &view.FloatingStage{Stage: comp(), Companion: &view.FloatingCompanion{Label: "Settings"}}
+	floatingValid := leaf("x")
+	floatingValid.FloatingOver = &view.FloatingStage{Stage: comp(), Companion: &view.FloatingCompanion{Label: "Settings", Presenter: leafPresenter()}}
+	if err := floatingValid.Validate(); err != nil {
+		t.Fatalf("valid FloatingOver screen rejected: %v", err)
+	}
 
 	cases := []struct {
 		name   string
@@ -98,6 +108,9 @@ func TestScreen_InvalidShapesNameTheScreen(t *testing.T) {
 		{"secondary without primary", secondaryNoPrimary, "needs a PrimaryCard: x"},
 		{"secondary without list", secondaryNoList, "needs its List: x"},
 		{"focus without secondary", focusNoSecondary, "needs a SecondaryCard: x"},
+		{"floating on primary", floatingOnPrimary, "FloatingOver requires a Presenter: x"},
+		{"floating without stage", floatingNoStage, "FloatingOver requires a Stage: x"},
+		{"floating bad companion", floatingBadCompanion, "FloatingOver.Companion requires Label and Presenter: x"},
 		{"leaf without permission", noPermission, "needs a Permission: x"},
 		{"leaf with Help", leafWithHelp, "not Help: x"},
 		{"group with presenter", groupWithPresenter, "cannot have a Presenter, cards or Permission: g"},
