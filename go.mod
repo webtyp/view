@@ -4,8 +4,8 @@ go 1.27.4
 
 require (
 	webtyp.com/country v0.0.11
-	webtyp.com/crud v0.1.4
-	webtyp.com/ddl v0.0.70
+	webtyp.com/crud v0.1.5
+	webtyp.com/ddl v0.0.71
 	webtyp.com/document v0.0.6
 	webtyp.com/dom v0.13.49
 	webtyp.com/events v0.1.25
@@ -28,6 +28,6 @@ require (
 	webtyp.com/filetype v0.1.5 // indirect
 	webtyp.com/js v0.1.15 // indirect
 	webtyp.com/securityevent v0.0.18 // indirect
-	webtyp.com/storage v0.2.18 // indirect
+	webtyp.com/storage v0.3.1 // indirect
 	webtyp.com/unixid v0.3.11 // indirect
 )
