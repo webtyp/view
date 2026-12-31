@@ -7,7 +7,7 @@ require (
 	webtyp.com/crud v0.1.5
 	webtyp.com/ddl v0.0.71
 	webtyp.com/document v0.0.6
-	webtyp.com/dom v0.13.49
+	webtyp.com/dom v0.13.50
 	webtyp.com/events v0.1.25
 	webtyp.com/fmt v1.0.6
 	webtyp.com/input v0.2.27
@@ -23,7 +23,7 @@ require (
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/context v0.0.25 // indirect
 	webtyp.com/definitioncheck v0.0.22 // indirect
-	webtyp.com/escape v0.1.0 // indirect
+	webtyp.com/escape v0.1.2 // indirect
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.5 // indirect
 	webtyp.com/js v0.1.15 // indirect
